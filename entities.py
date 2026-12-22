@@ -11,7 +11,7 @@ from settings import (
     # ------------------
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     # ------------------
-    PLAYER_SPEED, ATK_SPEED, ATK_DMG,
+    PLAYER_SPEED, ATK_INTERVAL_MS, ATK_DMG,
     BULLET_SPEED, BULLET_COUNT, BULLET_SIZE, BULLET_PIERCE, RED, GREEN,
     # ------------------
 )
@@ -64,7 +64,7 @@ class Player(pygame.sprite.Sprite):
         self.image = load_frame(*PLAYER_FRAME)
         self.rect = self.image.get_rect(midbottom=(WIDTH // 2, HEIGHT - 10))
         # ------------------
-        self.atk_speed = ATK_SPEED  # 자동 발사 간격(ms)
+        self.atk_speed = ATK_INTERVAL_MS  # 자동 발사 간격(ms)
         self.atk_dmg = ATK_DMG
         self.move_speed = PLAYER_SPEED
         self.homeguard_multiplier = 1
@@ -190,6 +190,7 @@ class Enemy(pygame.sprite.Sprite):
         self.max_hp = stats["hp"] + bonus_hp
         self.hp = self.max_hp
         self.score = stats["score"]
+        self.damage = stats["damage"]
         # ------------------
 
     def update(self):
