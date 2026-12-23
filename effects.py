@@ -1,11 +1,10 @@
 # ------------------
 """총알이 닿은 지점의 불꽃과 적이 파괴된 자리의 폭발."""
-from functools import cache
 from math import hypot
 
 import pygame
 
-from entities import load_frame
+from entities import load_animation, load_frame
 
 
 HIT_DURATION = 10  # 타격 효과를 표시할 게임 프레임 수
@@ -13,15 +12,13 @@ EXPLOSION_DURATION = 24  # 폭발 효과를 표시할 게임 프레임 수
 EXPLOSION_DELAY = 4  # 총알 명중 후 폭발까지 기다리는 프레임 수
 
 
-@cache
 def _load_frames(name, size):
-    sheet = load_frame(name)
-    # 두 시트 모두 정사각형 프레임이 가로 한 줄로 배치되어 있다.
-    side = sheet.get_height()
-    return tuple(
-        pygame.transform.scale(sheet.subsurface(x, 0, side, side), (size, size))
-        for x in range(0, sheet.get_width(), side)
-    )
+    # 가로 한 줄에서 완전한 정사각형 프레임의 좌표만 만든다.
+    width, side = load_frame(name).get_size()
+    areas = tuple((i * side, 0, side, side) for i in range(width // side))
+    if not areas:
+        return ()
+    return load_animation(name, areas, size / side)
 
 
 class Effect(pygame.sprite.Sprite):
@@ -31,6 +28,7 @@ class Effect(pygame.sprite.Sprite):
 
     def __init__(self, center, frames, duration, delay=0):
         super().__init__()
+        frames = frames or (self._blank,)  # 완전한 프레임이 없으면 투명하게 처리한다.
         self.frames = frames
         self.duration = duration
         self.age = -delay
